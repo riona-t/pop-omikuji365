@@ -3,48 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ff8fc5">
+<meta name="theme-color" content="#fff2f7">
 <title>ぽっぷ！おみくじ365</title>
 <style>
-:root{--pink:#ff8fc5;--purple:#9b8cff;--yellow:#ffe58a;--ink:#493b5a}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:var(--ink);background:linear-gradient(145deg,#fff0f7,#f0edff 55%,#fff8d9);display:grid;place-items:center;padding:18px}
-main{width:min(100%,520px);background:#ffffffdc;border:3px solid white;border-radius:28px;padding:24px;box-shadow:0 14px 40px #8f6eaa25;text-align:center}
-h1{font-size:clamp(25px,7vw,36px);margin:4px 0 8px;color:#ec65a6}.sub{margin:0 0 20px;color:#786b88}
-.mascot{font-size:56px;margin:8px}.ticket{background:#fff9e8;border:2px dashed #f2b7d1;border-radius:20px;padding:20px;margin:18px 0;min-height:185px;display:grid;place-content:center;gap:10px}
-.rank{font-size:28px;font-weight:800;color:#ed6aa8}.message{font-size:18px;line-height:1.6}
-button{border:0;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:750;cursor:pointer;margin:5px;background:linear-gradient(90deg,#ff91c6,#a995ff);color:white;box-shadow:0 5px 12px #b78bb933}
-button.secondary{background:#fff;color:#826b9a;border:2px solid #e6d8f3;box-shadow:none}
-small{color:#877b92}.history{text-align:left;margin-top:20px;background:#faf7ff;border-radius:16px;padding:12px}.history h2{font-size:16px;margin:0 0 8px}.history ul{margin:0;padding-left:20px;font-size:13px}
-@media print{body{background:white;padding:0}main{box-shadow:none;border:1px solid #ddd}.controls,.history,small{display:none!important}.ticket{border:2px dashed #888}}
+:root{--pink:#ff78a8;--purple:#8b78df;--ink:#493d59;--paper:#fffdfd}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 10%,#ffe0ed 0 8%,transparent 30%),radial-gradient(circle at 90% 20%,#e6e0ff 0 8%,transparent 28%),linear-gradient(135deg,#fff8df,#fff1f7 55%,#f0f1ff);padding:22px 14px 40px}
+main{max-width:680px;margin:auto}
+header{text-align:center;padding:12px 8px 18px}
+h1{font-size:clamp(28px,7vw,44px);margin:5px 0;color:#e85c91;letter-spacing:.04em;text-shadow:2px 3px #fff}
+.subtitle{margin:0;color:#77658c;font-weight:700}
+.panel{background:#ffffffdf;border:3px solid #fff;border-radius:28px;padding:22px;box-shadow:0 12px 35px #8b70a522}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+button{border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #00000012;transition:transform .12s}
+button:active{transform:translateY(2px)}
+.primary{background:linear-gradient(100deg,#ff79a9,#ff9d8d);color:white;font-size:19px;padding:15px 30px}
+.secondary{background:#eee9ff;color:#6655b5}
+.result{display:none;margin-top:14px;border:2px dashed #f5a6c2;border-radius:22px;padding:20px;background:linear-gradient(160deg,#fff,#fff7fb);text-align:center}
+.result.show{display:block}
+.number{font-size:13px;color:#9a8aa8;font-weight:700;letter-spacing:.1em}
+.rank{font-size:clamp(38px,10vw,58px);font-weight:1000;color:#ed6396;margin:4px 0}
+.headline{font-size:21px;font-weight:900;margin:6px 0 12px}
+.message{font-size:17px;line-height:1.9;margin:10px auto;max-width:520px}
+.tags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:left;margin-top:18px}
+.tag{background:#fff0f6;border-radius:14px;padding:10px;font-size:14px}
+.tag b{display:block;color:#d85e91;margin-bottom:3px}
+.note{font-size:12px;color:#887b95;text-align:center;margin:16px 0 0}
+.history{margin-top:20px;text-align:left}
+.history h2{font-size:16px;margin:0 0 8px}
+.history ol{padding-left:22px;margin:0;color:#776b84;font-size:13px;line-height:1.8}
+footer{text-align:center;font-size:12px;color:#887b95;margin-top:18px}
+@media(max-width:420px){.panel{padding:16px}.tags{grid-template-columns:1fr 1fr}.tag{font-size:13px}}
+@media print{
+ body{background:white;padding:0}
+ header,.actions,.history,.note,footer{display:none!important}
+ main{max-width:none}
+ .panel{border:0;box-shadow:none;padding:0}
+ .result{display:block!important;border:2px dashed #888;background:white;margin:0;padding:24px;break-inside:avoid}
+ .rank{color:#333}
+}
 </style>
 </head>
 <body>
 <main>
-<div class="mascot">🌈🐣✨</div>
-<h1>ぽっぷ！おみくじ365</h1>
-<p class="sub">今日の運勢を、ぽんっと引いてみよう！</p>
-<div class="ticket" aria-live="polite">
-<div id="rank" class="rank">今日の運勢は…？</div>
-<div id="message" class="message">ボタンを押しておみくじを引こう！</div>
-<div id="number"><small>全365種類・毎回ランダム</small></div>
-</div>
-<div class="controls">
-<button id="draw">🎯 おみくじを引く</button>
-<button id="print" class="secondary">🖨️ 印刷する</button>
-<button id="share" class="secondary">🔗 シェア</button>
-</div>
-<div class="history"><h2>📚 今日の履歴</h2><ul id="history"><li>まだおみくじを引いていません</li></ul></div>
-<small>印刷は端末の印刷機能から行えます。PDF保存にも対応しています。</small>
+<header>
+  <h1>🎀 ぽっぷ！おみくじ365 🎀</h1>
+  <p class="subtitle">今日の運勢、ぽんっと引いてみよう！</p>
+</header>
+<section class="panel">
+  <div class="actions">
+    <button class="primary" id="draw">✨ おみくじを引く ✨</button>
+  </div>
+  <div class="result" id="result" aria-live="polite">
+    <div class="number" id="number"></div>
+    <div class="rank" id="rank"></div>
+    <div class="headline" id="headline"></div>
+    <p class="message" id="message"></p>
+    <div class="tags">
+      <div class="tag"><b>💕 恋愛運</b><span id="love"></span></div>
+      <div class="tag"><b>💰 金運</b><span id="money"></span></div>
+      <div class="tag"><b>🌱 仕事・勉強運</b><span id="work"></span></div>
+      <div class="tag"><b>🍀 ラッキーアイテム</b><span id="item"></span></div>
+      <div class="tag"><b>🎨 ラッキーカラー</b><span id="color"></span></div>
+      <div class="tag"><b>🪄 今日のひとこと</b><span id="tip"></span></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="secondary" id="print">🖨️ 印刷する</button>
+    <button class="secondary" id="share">📤 結果をシェア</button>
+  </div>
+  <div class="history" id="historyBox" hidden>
+    <h2>📚 最近引いたおみくじ</h2>
+    <ol id="history"></ol>
+  </div>
+  <p class="note">全365種類！同じ番号でも、引くたびに今日の気分で楽しんでね。</p>
+</section>
+<footer>© ぽっぷ！おみくじ365</footer>
 </main>
 <script>
-const fortunes=[
-["大吉","今日は主役の日！小さなチャンスもつかまえて。"],["中吉","いい流れが来ています。焦らず一歩ずつ。"],["小吉","小さな幸せを見つける名人になれそう。"],["吉","いつもの行動に、うれしい発見あり。"],["末吉","あとからじわじわ運気アップ。"],["ぴよ吉","ひと休みが大正解。ぴよっと気楽に！"],["おやつ吉","おいしいものが心を救う予感。"],["ラッキー吉","偶然の出会いを大切に。"],["まったり吉","急がなくてOK。自分のペースで。"],["大当たり吉","今日は自分をたくさん褒めてあげよう！"]
+const ranks = [
+  {name:"大吉",weight:8,heads:["最高の追い風！","キラキラ大チャンス！","笑顔が幸運を呼ぶ日！"]},
+  {name:"中吉",weight:22,heads:["いい流れが来てる！","一歩前進できそう！","うれしい発見の予感！"]},
+  {name:"小吉",weight:30,heads:["小さな幸せを発見！","マイペースが吉！","じんわり運気上昇中！"]},
+  {name:"吉",weight:25,heads:["いつも通りがいい感じ！","気楽にいこう！","穏やかな幸運の日！"]},
+  {name:"末吉",weight:15,heads:["これから上向き！","あせらず準備の日！","明日の自分に期待！"]}
 ];
-const tips=["笑顔であいさつすると◎","机の上を少し片づけると◎","好きな音楽を1曲聴くと◎","水分補給を忘れずに","気になっていたことを5分だけ始めよう","空を見上げると気分転換に","誰かにありがとうを伝えると◎","深呼吸を3回してみよう","今日は自分にやさしく","小さな冒険をひとつ"];
-let history=[];
-function draw(){const n=Math.floor(Math.random()*365)+1;const f=fortunes[Math.floor(Math.random()*fortunes.length)];const tip=tips[Math.floor(Math.random()*tips.length)];document.getElementById("rank").textContent=f[0];document.getElementById("message").textContent=f[1]+" "+tip;document.getElementById("number").innerHTML="<small>おみくじ No."+String(n).padStart(3,"0")+" / 365</small>";history.unshift("No."+n+" "+f[0]+" — "+f[1]);history=history.slice(0,5);document.getElementById("history").innerHTML=history.map(x=>"<li>"+x+"</li>").join("");}
-document.getElementById("draw").addEventListener("click",draw);
-document.getElementById("print").addEventListener("click",()=>window.print());
-document.getElementById("share").addEventListener("click",async()=>{const text=document.getElementById("rank").textContent+"："+document.getElementById("message").textContent;try{if(navigator.share)await navigator.share({title:"ぽっぷ！おみくじ365",text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert("結果をコピーしました！");}else alert(text);}catch(e){}});
+const openings = ["今日は","今日のあなたは","運気の合言葉は","幸運を呼ぶコツは","今日のラッキーヒントは"];
+const advice = [
+"気になっていたことを、ひとつだけ始めてみよう。","身近な人に「ありがとう」を伝えると気分も運気も上向き。","いつもと違う道を選ぶと、面白い発見がありそう。","小さな片づけが、頭の中までスッキリさせてくれるよ。","迷ったら、ワクワクする方を少しだけ試してみて。","休憩を上手に入れると、後半にいいひらめきが来そう。","相手の話を最後まで聞くと、うれしいヒントが見つかるよ。","使っていないものをひとつ手放すと、新しい余裕が生まれそう。","今日は完璧よりも、まず一歩進めることを大切に。","お気に入りの音楽が、いつもの時間を特別にしてくれそう。","笑顔であいさつすると、会話のきっかけが広がるよ。","後回しにしていた連絡をひとつ返すと心が軽くなりそう。","温かい飲み物をゆっくり味わって、気持ちを整えよう。","いつもより少し早めに準備すると、余裕が幸運につながるよ。","ひらめいたアイデアは、忘れないうちにメモしておこう。","誰かの得意なことをほめると、場の空気が明るくなりそう。","今日は比べず、自分のペースを守るのがいちばん。","新しい知識をひとつ知ると、世界が少し広がりそう。","机の上を整えると、集中力も戻ってきそう。","頑張った自分に、小さなごほうびを用意してみて。","いつもと違うメニューを選ぶと、気分転換になりそう。","困ったときは、ひとりで抱えず相談してみよう。","予定に余白を作ると、思いがけない楽しみが入りそう。","写真を一枚撮ると、何気ない日が思い出に変わるよ。","丁寧な言葉づかいが、すてきなご縁を連れてきそう。","今日は聞き役に回ると、大切なことに気づけるかも。","小銭やレシートを整理すると、お金の流れが見えやすくなるよ。","深呼吸を三回。焦りが消えると判断もクリアになりそう。","気になる場所を少し調べると、次の楽しみが見つかるよ。","ひとつ終えたら自分をほめる。その積み重ねが大吉の種。","懐かしい人や場所を思い出すと、優しい気持ちになれそう。","身の回りの色を変えると、気分も新鮮になりそう。","今日は「まあいいか」を上手に使って肩の力を抜こう。","短い散歩が、いい考えを連れてきてくれるかも。","約束の時間を大切にすると、信頼がぐっと深まりそう。","気になった本や記事を数分だけ読んでみよう。","相手の立場を想像すると、すれ違いを防げそう。","買う前に一呼吸。必要なものが自然と見えてくるよ。","できたことを三つ数えると、自信がふくらみそう。","今日は新しい挑戦より、基礎を整えるのにぴったり。","身近な自然に目を向けると、気持ちがほぐれそう。","連絡や書類は、届いたら早めに確認すると安心。","いつも使う道具をきれいにすると、作業がはかどりそう。","小さな親切は、めぐりめぐって自分にも返ってくるよ。","気分が乗らないときは、五分だけ取り組んでみよう。","今日は予定を詰め込みすぎないのが幸運のポイント。","好きな香りを取り入れると、心にゆとりが生まれそう。","ひとつ質問してみると、会話が楽しく広がるよ。","過去の失敗より、そこから覚えたことに注目しよう。","財布の中を整えると、気持ちまでしゃんとしそう。","いつもと違う席や場所が、新鮮な発想をくれそう。","感謝を言葉にすると、関係があたたかくなりそう。","できない理由より、できる方法をひとつ探してみて。","今日は早めに休む準備をすると、明日が楽しみになるよ。","ひとつの作業に集中すると、予想以上にはかどりそう。","気になることは小さく試して、合うかどうか確かめよう。","相手のいいところを見つけると、自分の気分も上向き。","お気に入りを長く使う工夫が、節約にもつながりそう。","予定変更もチャンス。柔軟に動くと道が開けるよ。","少し背筋を伸ばすだけで、気持ちが前向きになりそう。","今日の発見をひとこと日記に残しておこう。","苦手なことは手順を分けると、意外と進められそう。","誰かと一緒に楽しむと、喜びが二倍になりそう。","身近な人の頑張りに気づいたら、そっと伝えてみよう。","使う分だけ用意すると、無駄なく気持ちよく過ごせそう。","今日は結果を急がず、過程を楽しむのがポイント。","小さな目標を決めると、達成感がすぐそばにやってくるよ。","思いつきのメモが、あとで役立つアイデアに育ちそう。","いつもの習慣をひとつ丁寧にすると、心が整いそう。","相手に任せる勇気も大切。協力すると楽になりそう。","自分の好きなものを再確認すると、元気が戻ってきそう。","今日は静かな時間を少し作ると、答えが見つかるかも。","身近な人への小さな差し入れが、笑顔を生みそう。","やることを紙に書き出すと、最初の一歩が見えそう。","いつもより丁寧にお礼を言うと、良い余韻が残りそう。","気になっていた場所の営業時間を調べてみると楽しみが増えそう。"
+];
+const loves=["素直なひと言が距離を縮める","笑顔のあいさつが好印象","聞き上手が恋の近道","自分磨きにツキあり","焦らず自然体で","感謝を伝えると吉","共通の趣味がきっかけに","思いやりが伝わる日","まず自分を大切に","懐かしい縁に注目"];
+const monies=["衝動買いは一晩考えて","小さな節約が実を結ぶ","財布の整理が吉","必要なものを見極めて","お得情報は条件を確認","予算を決めると安心","長く使える物に注目","ポイントの期限を確認","家計メモが役立つ","堅実さが幸運の鍵"];
+const works=["順番を決めるとはかどる","確認を丁寧にすると吉","質問が成長につながる","短い休憩で集中力回復","準備が自信につながる","協力を頼むとスムーズ","基本を見直すと発見あり","メモを取ると安心","小さく始めて継続しよう","早めの共有が吉"];
+const items=["星のシール","お気に入りのペン","小さなハンカチ","明るい色のメモ帳","ヘアクリップ","ミニタオル","お気に入りのマグ","ポケットティッシュ","小さなキーホルダー","イヤホンケース","ふせん","エコバッグ","しおり","腕時計","リップクリーム","折りたたみ傘","スマホの壁紙","小さな鏡","クリアファイル","好きな写真"];
+const colors=["さくらピンク","ミントグリーン","レモンイエロー","ラベンダー","スカイブルー","クリーム","コーラル","ミルクホワイト","ペパーミント","ピーチ"];
+const tips=["「大丈夫、ひとつずつ！」","笑顔はいつでも最強アイテム。","今日は自分にやさしくね。","小さな一歩も立派な前進！","楽しむ気持ちを忘れずに。","深呼吸して、さあ出発！","いいこと探しの名人になろう。","自分のペースで花まる！","今日のあなたに拍手！","ワクワクを大切に。"];
+const all=[];
+for(let i=0;i<365;i++){
+ const r=(i*17+Math.floor(i/5))%100;
+ let acc=0,rank=ranks[0];
+ for(const x of ranks){acc+=x.weight;if(r<acc){rank=x;break;}}
+ const op=openings[i%openings.length];
+ const text=op+"、"+advice[i%advice.length];
+ all.push({
+  id:i+1,rank:rank.name,
+  headline:rank.heads[Math.floor(i/5)%rank.heads.length],
+  message:text,
+  love:loves[(i*3)%loves.length],
+  money:monies[(i*7)%monies.length],
+  work:works[(i*9)%works.length],
+  item:items[(i*11)%items.length],
+  color:colors[(i*3)%colors.length],
+  tip:tips[(i*7)%tips.length]
+ });
+}
+let current=null;
+const $=id=>document.getElementById(id);
+function draw(){
+ const n=Math.floor(Math.random()*all.length);
+ current=all[n];
+ $("number").textContent="NO. "+String(current.id).padStart(3,"0")+" / 365";
+ $("rank").textContent=current.rank;
+ $("headline").textContent=current.headline;
+ $("message").textContent=current.message;
+ ["love","money","work","item","color","tip"].forEach(k=>$(k).textContent=current[k]);
+ $("result").classList.add("show");
+ addHistory(current);
+}
+function addHistory(item){
+ let list=[];try{list=JSON.parse(localStorage.getItem("popOmikujiHistory")||"[]")}catch(e){}
+ list.unshift({id:item.id,rank:item.rank,headline:item.headline});
+ list=list.slice(0,5);try{localStorage.setItem("popOmikujiHistory",JSON.stringify(list))}catch(e){}
+ $("history").innerHTML="";
+ list.forEach(x=>{const li=document.createElement("li");li.textContent=`No.${String(x.id).padStart(3,"0")} ${x.rank} — ${x.headline}`;$("history").appendChild(li)});
+ $("historyBox").hidden=false;
+}
+$("draw").addEventListener("click",draw);
+$("print").addEventListener("click",()=>{if(!current){draw()}window.print()});
+$("share").addEventListener("click",async()=>{
+ if(!current){draw()}
+ const text=`ぽっぷ！おみくじ365\nNo.${String(current.id).padStart(3,"0")} ${current.rank}\n${current.headline}\n${current.message}\n恋愛運：${current.love}\n金運：${current.money}\n仕事・勉強運：${current.work}`;
+ if(navigator.share){try{await navigator.share({title:"ぽっぷ！おみくじ365",text,url:location.href})}catch(e){}}
+ else{try{await navigator.clipboard.writeText(text+"\n"+location.href);alert("結果をコピーしました！")}catch(e){alert(text)}}
+});
 </script>
-</body></html>
+</body>
+</html>
