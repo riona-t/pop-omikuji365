@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff8fc5">
+<title>ぽっぷ！おみくじ365</title>
+<style>
+:root{--pink:#ff8fc5;--purple:#9b8cff;--yellow:#ffe58a;--ink:#493b5a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:var(--ink);background:linear-gradient(145deg,#fff0f7,#f0edff 55%,#fff8d9);display:grid;place-items:center;padding:18px}
+main{width:min(100%,520px);background:#ffffffdc;border:3px solid white;border-radius:28px;padding:24px;box-shadow:0 14px 40px #8f6eaa25;text-align:center}
+h1{font-size:clamp(25px,7vw,36px);margin:4px 0 8px;color:#ec65a6}.sub{margin:0 0 20px;color:#786b88}
+.mascot{font-size:56px;margin:8px}.ticket{background:#fff9e8;border:2px dashed #f2b7d1;border-radius:20px;padding:20px;margin:18px 0;min-height:185px;display:grid;place-content:center;gap:10px}
+.rank{font-size:28px;font-weight:800;color:#ed6aa8}.message{font-size:18px;line-height:1.6}
+button{border:0;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:750;cursor:pointer;margin:5px;background:linear-gradient(90deg,#ff91c6,#a995ff);color:white;box-shadow:0 5px 12px #b78bb933}
+button.secondary{background:#fff;color:#826b9a;border:2px solid #e6d8f3;box-shadow:none}
+small{color:#877b92}.history{text-align:left;margin-top:20px;background:#faf7ff;border-radius:16px;padding:12px}.history h2{font-size:16px;margin:0 0 8px}.history ul{margin:0;padding-left:20px;font-size:13px}
+@media print{body{background:white;padding:0}main{box-shadow:none;border:1px solid #ddd}.controls,.history,small{display:none!important}.ticket{border:2px dashed #888}}
+</style>
+</head>
+<body>
+<main>
+<div class="mascot">🌈🐣✨</div>
+<h1>ぽっぷ！おみくじ365</h1>
+<p class="sub">今日の運勢を、ぽんっと引いてみよう！</p>
+<div class="ticket" aria-live="polite">
+<div id="rank" class="rank">今日の運勢は…？</div>
+<div id="message" class="message">ボタンを押しておみくじを引こう！</div>
+<div id="number"><small>全365種類・毎回ランダム</small></div>
+</div>
+<div class="controls">
+<button id="draw">🎯 おみくじを引く</button>
+<button id="print" class="secondary">🖨️ 印刷する</button>
+<button id="share" class="secondary">🔗 シェア</button>
+</div>
+<div class="history"><h2>📚 今日の履歴</h2><ul id="history"><li>まだおみくじを引いていません</li></ul></div>
+<small>印刷は端末の印刷機能から行えます。PDF保存にも対応しています。</small>
+</main>
+<script>
+const fortunes=[
+["大吉","今日は主役の日！小さなチャンスもつかまえて。"],["中吉","いい流れが来ています。焦らず一歩ずつ。"],["小吉","小さな幸せを見つける名人になれそう。"],["吉","いつもの行動に、うれしい発見あり。"],["末吉","あとからじわじわ運気アップ。"],["ぴよ吉","ひと休みが大正解。ぴよっと気楽に！"],["おやつ吉","おいしいものが心を救う予感。"],["ラッキー吉","偶然の出会いを大切に。"],["まったり吉","急がなくてOK。自分のペースで。"],["大当たり吉","今日は自分をたくさん褒めてあげよう！"]
+];
+const tips=["笑顔であいさつすると◎","机の上を少し片づけると◎","好きな音楽を1曲聴くと◎","水分補給を忘れずに","気になっていたことを5分だけ始めよう","空を見上げると気分転換に","誰かにありがとうを伝えると◎","深呼吸を3回してみよう","今日は自分にやさしく","小さな冒険をひとつ"];
+let history=[];
+function draw(){const n=Math.floor(Math.random()*365)+1;const f=fortunes[Math.floor(Math.random()*fortunes.length)];const tip=tips[Math.floor(Math.random()*tips.length)];document.getElementById("rank").textContent=f[0];document.getElementById("message").textContent=f[1]+" "+tip;document.getElementById("number").innerHTML="<small>おみくじ No."+String(n).padStart(3,"0")+" / 365</small>";history.unshift("No."+n+" "+f[0]+" — "+f[1]);history=history.slice(0,5);document.getElementById("history").innerHTML=history.map(x=>"<li>"+x+"</li>").join("");}
+document.getElementById("draw").addEventListener("click",draw);
+document.getElementById("print").addEventListener("click",()=>window.print());
+document.getElementById("share").addEventListener("click",async()=>{const text=document.getElementById("rank").textContent+"："+document.getElementById("message").textContent;try{if(navigator.share)await navigator.share({title:"ぽっぷ！おみくじ365",text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert("結果をコピーしました！");}else alert(text);}catch(e){}});
+</script>
+</body></html>
