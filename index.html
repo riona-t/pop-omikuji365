@@ -34,13 +34,22 @@ button:active{transform:translateY(2px)}
 .history ol{padding-left:22px;margin:0;color:#776b84;font-size:13px;line-height:1.8}
 footer{text-align:center;font-size:12px;color:#887b95;margin-top:18px}
 @media(max-width:420px){.panel{padding:16px}.tags{grid-template-columns:1fr 1fr}.tag{font-size:13px}}
+.print-settings{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 12px;font-size:14px;font-weight:800;color:#76678b}
+.print-settings select{max-width:230px;border:2px solid #e8d8f1;border-radius:12px;padding:9px 12px;background:#fff;color:#493d59;font:inherit}
 @media print{
- body{background:white;padding:0}
- header,.actions,.history,.note,footer{display:none!important}
- main{max-width:none}
- .panel{border:0;box-shadow:none;padding:0}
- .result{display:block!important;border:2px dashed #888;background:white;margin:0;padding:24px;break-inside:avoid}
- .rank{color:#333}
+ @page{margin:0}
+ body{background:white;padding:0;margin:0;display:block;color:#111}
+ header,.actions,.history,.note,footer,.print-settings{display:none!important}
+ main{width:var(--ticket-width,54mm)!important;max-width:none;margin:0;padding:3mm 2.5mm;border:0;border-radius:0;box-shadow:none;background:white;text-align:center}
+ .panel{border:0;box-shadow:none;padding:0;background:white}
+ .result{display:block!important;border:1px dashed #222;border-radius:3mm;background:white;margin:0;padding:3mm 2mm;color:#111}
+ .number{font-size:8pt;color:#333}
+ .rank{font-size:25pt;color:#111;margin:1mm 0}
+ .headline{font-size:11pt;color:#111;margin:1mm 0 2mm}
+ .message{font-size:9pt;line-height:1.5;color:#111;margin:2mm auto}
+ .tags{display:block;margin-top:2mm;text-align:left}
+ .tag{background:white;border-top:1px dotted #888;border-radius:0;padding:1.5mm 0;font-size:8pt;color:#111}
+ .tag b{display:inline;color:#111;margin:0 1mm 0 0}
 }
 </style>
 </head>
@@ -67,6 +76,16 @@ footer{text-align:center;font-size:12px;color:#887b95;margin-top:18px}
       <div class="tag"><b>🎨 ラッキーカラー</b><span id="color"></span></div>
       <div class="tag"><b>🪄 今日のひとこと</b><span id="tip"></span></div>
     </div>
+  </div>
+  <div class="print-settings">
+    <label for="paperWidth">🧾 印刷幅</label>
+    <select id="paperWidth">
+      <option value="48">Poooli L1（48mm）</option>
+      <option value="54" selected>Poooli L2（54mm）</option>
+      <option value="57.5">57.5mm</option>
+      <option value="79.5">79.5mm</option>
+      <option value="110">110mm</option>
+    </select>
   </div>
   <div class="actions">
     <button class="secondary" id="print">🖨️ 印刷する</button>
@@ -119,6 +138,11 @@ for(let i=0;i<365;i++){
 }
 let current=null;
 const $=id=>document.getElementById(id);
+function updatePaperWidth(){
+  document.documentElement.style.setProperty("--ticket-width", $("paperWidth").value+"mm");
+}
+$("paperWidth").addEventListener("change",updatePaperWidth);
+updatePaperWidth();
 function draw(){
  const n=Math.floor(Math.random()*all.length);
  current=all[n];
