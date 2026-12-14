@@ -40,6 +40,19 @@ body[data-design="japanese"] .result{border-color:#c8b58b;background:#fffdf7}
 body[data-design="retro"] .result{border-color:#9a8064;background:#fffaf0}
 body[data-design="cat"] .result{border-color:#b6a2df;background:#fffaff}
 .print-settings input{max-width:95px}
+.calendar-box{margin-top:22px;padding-top:16px;border-top:2px dashed #f0d4e2}
+.calendar-box h2{font-size:18px;text-align:center;margin:0 0 12px}
+.calendar-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:12px}
+.calendar-nav button{padding:7px 13px;font-size:14px;background:#eee9ff;color:#6655b5}
+.calendar-month{font-weight:900;min-width:130px;text-align:center}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.calendar-weekday{font-size:12px;font-weight:900;color:#887b95;padding:5px 0}
+.calendar-day{min-height:48px;border-radius:12px;background:#fff5f9;padding:5px 2px;font-size:13px;color:#665b70}
+.calendar-day.empty{background:transparent}
+.calendar-day.recorded{background:#ffe0ed;border:2px solid #f49abb;font-weight:900;color:#b84275}
+.calendar-day .calendar-rank{display:block;font-size:10px;margin-top:3px;white-space:nowrap}
+.calendar-legend{font-size:12px;color:#887b95;text-align:center;margin:10px 0 0}
+@media print{.calendar-box{display:none!important}}
 @media(max-width:420px){.panel{padding:16px}.tags{grid-template-columns:1fr 1fr}.tag{font-size:13px}}
 @media print{
  @page{margin:0}
@@ -74,6 +87,12 @@ body[data-design="cat"] .result{border-color:#b6a2df;background:#fffaff}
 <div class="actions"><button class="secondary" id="print">🖨️ 印刷プレビュー</button><button class="save" id="saveImage">🖼️ 印刷用画像を写真に保存</button><button class="secondary" id="share">📤 結果をシェア</button></div>
 <p class="hint">画像保存後、写真アプリで画像を開き、HerePrintから選んで印刷できます。</p>
 <div class="history" id="historyBox" hidden><h2>📚 最近引いたおみくじ</h2><ol id="history"></ol></div>
+<div class="calendar-box">
+<h2>📅 おみくじカレンダー</h2>
+<div class="calendar-nav"><button type="button" id="prevMonth" aria-label="前の月">◀</button><div class="calendar-month" id="calendarMonth"></div><button type="button" id="nextMonth" aria-label="次の月">▶</button></div>
+<div class="calendar-grid" id="calendarGrid"></div>
+<p class="calendar-legend">🌸 今日のおみくじを引いた日に運勢が記録されます</p>
+</div>
 <p class="note">365種類の番号から、今日の運勢をランダムで楽しもう！</p>
 </section><footer>© ぽっぷ！おみくじ365</footer></main>
 <script>
@@ -98,7 +117,28 @@ let current=null;const $=id=>document.getElementById(id);
 function showResult(item){current=item;const now=new Date();$("drawDate").textContent="引いた日："+now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日";$("number").textContent="NO. "+String(current.id).padStart(3,"0")+" / 365";$("rank").textContent=current.rank;$("headline").textContent=current.headline;$("message").textContent=current.message;["love","money","work","item","color","tip"].forEach(k=>$(k).textContent=current[k]);$("result").classList.add("show");addHistory(current);}
 function draw(){const n=Math.floor(Math.random()*all.length);showResult(all[n]);}
 function todayIndex(){const d=new Date();const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");let hash=0;for(let i=0;i<key.length;i++){hash=(hash*31+key.charCodeAt(i))>>>0;}return hash%all.length;}
-function drawToday(){showResult(all[todayIndex()]);}
+function dateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+function getDailyRecords(){try{return JSON.parse(localStorage.getItem("popOmikujiDailyRecords")||"{}")}catch(e){return {};}}
+function saveDailyRecord(item){const records=getDailyRecords();const now=new Date();records[dateKey(now)]={id:item.id,rank:item.rank};try{localStorage.setItem("popOmikujiDailyRecords",JSON.stringify(records));}catch(e){}renderCalendar();}
+function renderCalendar(){
+ const grid=$("calendarGrid");if(!grid)return;
+ const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();
+ $("calendarMonth").textContent=year+"年"+(month+1)+"月";
+ grid.innerHTML="";
+ ["日","月","火","水","木","金","土"].forEach(day=>{const el=document.createElement("div");el.className="calendar-weekday";el.textContent=day;grid.appendChild(el);});
+ const firstDay=new Date(year,month,1).getDay(),lastDate=new Date(year,month+1,0).getDate(),records=getDailyRecords();
+ for(let i=0;i<firstDay;i++){const blank=document.createElement("div");blank.className="calendar-day empty";grid.appendChild(blank);}
+ for(let day=1;day<=lastDate;day++){
+  const date=new Date(year,month,day),key=dateKey(date),record=records[key];
+  const cell=document.createElement("div");cell.className="calendar-day"+(record?" recorded":"");
+  const number=document.createElement("span");number.textContent=day;cell.appendChild(number);
+  if(record){const rank=document.createElement("span");rank.className="calendar-rank";rank.textContent=record.rank;cell.appendChild(rank);cell.title="No."+String(record.id).padStart(3,"0")+" "+record.rank;}
+  grid.appendChild(cell);
+ }
+}
+function changeCalendarMonth(amount){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+amount,1);renderCalendar();}
+function drawToday(){const item=all[todayIndex()];showResult(item);saveDailyRecord(item);}
 function addHistory(item){let list=[];try{list=JSON.parse(localStorage.getItem("popOmikujiHistory")||"[]")}catch(e){}list.unshift({id:item.id,rank:item.rank,headline:item.headline});list=list.slice(0,5);try{localStorage.setItem("popOmikujiHistory",JSON.stringify(list))}catch(e){}$("history").innerHTML="";list.forEach(x=>{const li=document.createElement("li");li.textContent=`No.${String(x.id).padStart(3,"0")} ${x.rank} — ${x.headline}`;$("history").appendChild(li)});$("historyBox").hidden=false;}
 function textForShare(){const d=new Date();const dateText=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";return `ぽっぷ！おみくじ365\n引いた日：${dateText}\nNo.${String(current.id).padStart(3,"0")} ${current.rank}\n${current.headline}\n${current.message}\n恋愛運：${current.love}\n金運：${current.money}\n仕事・勉強運：${current.work}\nラッキーアイテム：${current.item}\nラッキーカラー：${current.color}\n${current.tip}`;}
 function makeTicket(){if(!current)draw();const widthMm=selectedWidth();const dpi=Number($("resolution").value);const w=Math.round(widthMm/25.4*dpi);const scale=w/432;const pad=Math.round(24*scale);const style=$("designStyle").value;
@@ -147,7 +187,7 @@ if(style==="pop"){
   paw(w-Math.round(25*scale),height-Math.round(28*scale),pawSize);
 }
 return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));}
-$("draw").addEventListener("click",draw);$("todayDraw").addEventListener("click",drawToday);
+$("draw").addEventListener("click",draw);$("todayDraw").addEventListener("click",drawToday);$("prevMonth").addEventListener("click",()=>changeCalendarMonth(-1));$("nextMonth").addEventListener("click",()=>changeCalendarMonth(1));renderCalendar();
 function selectedWidth(){const v=$("paperWidth").value;return v==="custom"?Math.max(20,Math.min(110,Number($("customWidth").value)||54)):Number(v);}
 $("paperWidth").addEventListener("change",()=>{$("customWidth").style.display=$("paperWidth").value==="custom"?"inline-block":"none";document.documentElement.style.setProperty("--ticket-width",selectedWidth()+"mm");});
 $("customWidth").addEventListener("input",()=>document.documentElement.style.setProperty("--ticket-width",selectedWidth()+"mm"));
