@@ -118,14 +118,30 @@ if(style==="pop"){
   ctx.fillText("❀",Math.round(24*scale),Math.round(31*scale));ctx.fillText("❀",w-Math.round(24*scale),Math.round(31*scale));
   ctx.fillText("❀",Math.round(24*scale),height-Math.round(12*scale));ctx.fillText("❀",w-Math.round(24*scale),height-Math.round(12*scale));
 }else if(style==="retro"){
-  // レトロ：二重線と上下の飾り線
-  ctx.lineWidth=Math.max(1,Math.round(2*scale));ctx.strokeRect(Math.round(14*scale),Math.round(14*scale),w-Math.round(28*scale),height-Math.round(28*scale));
-  ctx.lineWidth=Math.max(1,Math.round(1*scale));ctx.beginPath();ctx.moveTo(Math.round(25*scale),Math.round(42*scale));ctx.lineTo(w-Math.round(25*scale),Math.round(42*scale));ctx.moveTo(Math.round(25*scale),height-Math.round(35*scale));ctx.lineTo(w-Math.round(25*scale),height-Math.round(35*scale));ctx.stroke();
+  // レトロ：文字に重ならない内側の二重枠と下部の飾り線
+  ctx.lineWidth=Math.max(1,Math.round(2*scale));
+  ctx.strokeRect(Math.round(14*scale),Math.round(14*scale),w-Math.round(28*scale),height-Math.round(28*scale));
+  ctx.lineWidth=Math.max(1,Math.round(1*scale));
+  ctx.beginPath();
+  ctx.moveTo(Math.round(25*scale),height-Math.round(35*scale));
+  ctx.lineTo(w-Math.round(25*scale),height-Math.round(35*scale));
+  ctx.stroke();
 }else if(style==="cat"){
-  // ねこ：上下に肉球マーク
-  ctx.font=`bold ${Math.round(17*scale)}px sans-serif`;ctx.textAlign="center";
-  ctx.fillText("肉球  •  肉球",w/2,Math.round(31*scale));
-  ctx.fillText("肉球  •  肉球",w/2,height-Math.round(11*scale));
+  // ねこ：文字ではなくCanvas図形で肉球を描く（日本語フォントに依存しない）
+  function paw(cx,cy,size){
+    ctx.save();ctx.fillStyle="#111";
+    const toe=size*0.22;
+    [[-0.48,-0.34],[-0.16,-0.58],[0.19,-0.58],[0.5,-0.32]].forEach(([dx,dy])=>{
+      ctx.beginPath();ctx.arc(cx+dx*size,cy+dy*size,toe,0,Math.PI*2);ctx.fill();
+    });
+    ctx.beginPath();ctx.ellipse(cx,cy+size*0.12,size*0.34,size*0.27,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+  const pawSize=Math.max(7,Math.round(9*scale));
+  paw(Math.round(25*scale),Math.round(30*scale),pawSize);
+  paw(w-Math.round(25*scale),Math.round(30*scale),pawSize);
+  paw(Math.round(25*scale),height-Math.round(28*scale),pawSize);
+  paw(w-Math.round(25*scale),height-Math.round(28*scale),pawSize);
 }
 return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));}
 $("draw").addEventListener("click",draw);
