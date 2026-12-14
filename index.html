@@ -60,7 +60,7 @@ body[data-design="cat"] .result{border-color:#b6a2df;background:#fffaff}
 <main>
 <header><h1>🎀 ぽっぷ！おみくじ365 🎀</h1><p class="subtitle">今日の運勢、ぽんっと引いてみよう！</p></header>
 <section class="panel">
-<div class="actions"><button class="primary" id="draw">✨ おみくじを引く ✨</button></div>
+<div class="actions"><button class="primary" id="todayDraw">🌞 今日のおみくじ</button><button class="secondary" id="draw">🎲 ランダムで引く</button></div>
 <div class="result" id="result" aria-live="polite">
 <div class="number" id="number"></div><div class="rank" id="rank"></div><div class="headline" id="headline"></div><p class="message" id="message"></p>
 <div class="tags">
@@ -95,7 +95,10 @@ const all=[];
 for(let i=0;i<365;i++){let n=(i*17+Math.floor(i/5))%100,acc=0,r=ranks[0];for(const x of ranks){acc+=x.weight;if(n<acc){r=x;break;}}
 all.push({id:i+1,rank:r.name,headline:r.heads[Math.floor(i/5)%r.heads.length],message:openings[i%openings.length]+"、"+advice[i%advice.length],love:loves[(i*3)%10],money:monies[(i*7)%10],work:works[(i*9)%10],item:items[(i*11)%items.length],color:colors[(i*3)%10],tip:tips[(i*7)%10]});}
 let current=null;const $=id=>document.getElementById(id);
-function draw(){const n=Math.floor(Math.random()*all.length);current=all[n];$("number").textContent="NO. "+String(current.id).padStart(3,"0")+" / 365";$("rank").textContent=current.rank;$("headline").textContent=current.headline;$("message").textContent=current.message;["love","money","work","item","color","tip"].forEach(k=>$(k).textContent=current[k]);$("result").classList.add("show");addHistory(current);}
+function showResult(item){current=item;$("number").textContent="NO. "+String(current.id).padStart(3,"0")+" / 365";$("rank").textContent=current.rank;$("headline").textContent=current.headline;$("message").textContent=current.message;["love","money","work","item","color","tip"].forEach(k=>$(k).textContent=current[k]);$("result").classList.add("show");addHistory(current);}
+function draw(){const n=Math.floor(Math.random()*all.length);showResult(all[n]);}
+function todayIndex(){const d=new Date();const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");let hash=0;for(let i=0;i<key.length;i++){hash=(hash*31+key.charCodeAt(i))>>>0;}return hash%all.length;}
+function drawToday(){showResult(all[todayIndex()]);}
 function addHistory(item){let list=[];try{list=JSON.parse(localStorage.getItem("popOmikujiHistory")||"[]")}catch(e){}list.unshift({id:item.id,rank:item.rank,headline:item.headline});list=list.slice(0,5);try{localStorage.setItem("popOmikujiHistory",JSON.stringify(list))}catch(e){}$("history").innerHTML="";list.forEach(x=>{const li=document.createElement("li");li.textContent=`No.${String(x.id).padStart(3,"0")} ${x.rank} — ${x.headline}`;$("history").appendChild(li)});$("historyBox").hidden=false;}
 function textForShare(){return `ぽっぷ！おみくじ365\nNo.${String(current.id).padStart(3,"0")} ${current.rank}\n${current.headline}\n${current.message}\n恋愛運：${current.love}\n金運：${current.money}\n仕事・勉強運：${current.work}\nラッキーアイテム：${current.item}\nラッキーカラー：${current.color}\n${current.tip}`;}
 function makeTicket(){if(!current)draw();const widthMm=selectedWidth();const dpi=Number($("resolution").value);const w=Math.round(widthMm/25.4*dpi);const scale=w/432;const pad=Math.round(24*scale);const style=$("designStyle").value;
@@ -144,7 +147,7 @@ if(style==="pop"){
   paw(w-Math.round(25*scale),height-Math.round(28*scale),pawSize);
 }
 return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));}
-$("draw").addEventListener("click",draw);
+$("draw").addEventListener("click",draw);$("todayDraw").addEventListener("click",drawToday);
 function selectedWidth(){const v=$("paperWidth").value;return v==="custom"?Math.max(20,Math.min(110,Number($("customWidth").value)||54)):Number(v);}
 $("paperWidth").addEventListener("change",()=>{$("customWidth").style.display=$("paperWidth").value==="custom"?"inline-block":"none";document.documentElement.style.setProperty("--ticket-width",selectedWidth()+"mm");});
 $("customWidth").addEventListener("input",()=>document.documentElement.style.setProperty("--ticket-width",selectedWidth()+"mm"));
