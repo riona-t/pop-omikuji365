@@ -116,7 +116,15 @@ all.push({id:i+1,rank:r.name,headline:r.heads[Math.floor(i/5)%r.heads.length],me
 let current=null;const $=id=>document.getElementById(id);
 function showResult(item,displayDate=new Date(),recordHistory=true){current=item;$("drawDate").textContent="引いた日："+displayDate.getFullYear()+"年"+(displayDate.getMonth()+1)+"月"+displayDate.getDate()+"日";$("number").textContent="NO. "+String(current.id).padStart(3,"0")+" / 365";$("rank").textContent=current.rank;$("headline").textContent=current.headline;$("message").textContent=current.message;["love","money","work","item","color","tip"].forEach(k=>$(k).textContent=current[k]);$("result").classList.add("show");if(recordHistory)addHistory(current);}
 function draw(){const n=Math.floor(Math.random()*all.length);showResult(all[n]);}
-function todayIndex(){const d=new Date();const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");let hash=0;for(let i=0;i<key.length;i++){hash=(hash*31+key.charCodeAt(i))>>>0;}return hash%all.length;}
+function todayIndex(){
+ const key=dateKey(new Date());
+ const records=getDailyRecords();
+ const saved=records[key];
+ if(saved&&Number.isInteger(Number(saved.id))&&Number(saved.id)>=1&&Number(saved.id)<=all.length){
+  return Number(saved.id)-1;
+ }
+ return Math.floor(Math.random()*all.length);
+}
 function dateKey(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 function getDailyRecords(){try{return JSON.parse(localStorage.getItem("popOmikujiDailyRecords")||"{}")}catch(e){return {};}}
